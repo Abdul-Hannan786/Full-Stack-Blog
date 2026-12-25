@@ -3,14 +3,21 @@ import express from 'express';
 import config from '@/config';
 import cors from 'cors';
 import type { CorsOptions } from 'cors';
+import cookieParser from 'cookie-parser';
+import compression from 'compression';
+import helmet from 'helmet';
 
 // Express app initial
 const app = express();
 
-// Apply Cors
+// CORS Options
 const corsOptions: CorsOptions = {
   origin(origin, callback) {
-    if (config.NODE_ENV === 'development' || !origin || config.WHITELIST_ORIGINS.includes(origin)) {
+    if (
+      config.NODE_ENV === 'development' ||
+      !origin ||
+      config.WHITELIST_ORIGINS.includes(origin)
+    ) {
       callback(null, true);
     } else {
       callback(
@@ -21,7 +28,19 @@ const corsOptions: CorsOptions = {
     }
   },
 };
+
+// Middlewares
 app.use(cors(corsOptions));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use();
+app.use(
+  compression({
+    threshold: 1024, // Only compress response larger than 1KB
+  }),
+);
+app.use(helmet());
 
 app.get('/', (req, res) => {
   res.json({
