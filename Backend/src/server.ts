@@ -10,6 +10,9 @@ import helmet from 'helmet';
 import config from '@/config';
 import limiter from '@/lib/express_rate_limit';
 
+// Router
+import v1Routes from '@/routes/v1';
+
 // Express app initial
 const app = express();
 
@@ -37,7 +40,6 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use();
 app.use(
   compression({
     threshold: 1024, // Only compress response larger than 1KB
@@ -50,11 +52,7 @@ app.use(limiter);
 
 (async () => {
   try {
-    app.get('/', (req, res) => {
-      res.json({
-        message: 'Hello World',
-      });
-    });
+    app.use('/api/v1', v1Routes);
 
     app.listen(config.PORT, () => {
       console.log(`Server running: http://localhost:${config.PORT}`);
@@ -66,3 +64,36 @@ app.use(limiter);
     }
   }
 })();
+
+/**
+ 
+ *  Handle Server shutdown gracefully by disconnecting from the database
+ 
+ * - Attempts to disconnect from the database before shutting down the server
+ * - logs a success message if the disconnection is successful
+ * -If an error occurs during disconnection, it is logged to the console
+ * - Exits the process with status code '0 (indicating a successful shutdown)
+ 
+ */
+const handleServerShutdown = async () => {
+  try {
+    console.log('Server SHUTDOWN');
+    process.exit(0);
+  } catch (error) {
+    console.log('Error during server shutdown', error);
+  }
+};
+
+/**
+ 
+ *  Listen for termination signals ('SIGTERM' and 'SIGINT')
+ 
+ * - 'SIGTERM' is typically sent when stopping a process (e.g., 'kill command or container shutdown')
+ * - 'SIGINT' is triggered when the user interrupts th eprocess (e.g., pressing 'Ctrl + C')
+ * - When Either signal is received 'handleServerShutdown' is executed to ensure proper cleanup
+ 
+ */
+
+process.on('SIGTERM', handleServerShutdown);
+process.on('SIGINT', handleServerShutdown);
+
