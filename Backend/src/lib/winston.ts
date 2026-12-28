@@ -15,20 +15,21 @@ if (config.NODE_ENV !== 'production') {
   transports.push(
     new winston.transports.Console({
       format: combine(
-        colorize({ all: true }), // Add colors to log levels
         timestamp({ format: 'YYYY-MM-DD hh:mm:ss A' }), // Add timestamp to logs
         align(), // Align log messages
         printf(({ timestamp, level, message, ...meta }) => {
           const metaStr = Object.keys(meta).length
-            ? `\n${JSON.stringify(meta)}`
-            : '';
-
+          ? `\n${JSON.stringify(meta)}`
+          : '';
+          
           return `${timestamp} [${level.toUpperCase()}]: ${message}${metaStr}`;
         }),
+        colorize({ all: true }), // Add colors to log levels
       ),
     }),
   );
 }
+
 
 // Create alogger instance using Winston
 const logger = winston.createLogger({

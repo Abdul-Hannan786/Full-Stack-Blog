@@ -27,7 +27,6 @@ export const connectToDatabase = async (): Promise<void> => {
   try {
     await mongoose.connect(config.MONGO_URI, clientOptions);
     logger.info('Connected to the Database Successfully', {
-      uri: config.MONGO_URI,
       options: clientOptions,
     });
   } catch (error) {
@@ -44,7 +43,6 @@ export const disconnectFromDatabase = async (): Promise<void> => {
     await mongoose.disconnect();
 
     logger.info('Disconnected fron the database successfully', {
-      uri: config.MONGO_URI,
       options: clientOptions,
     });
   } catch (error) {
