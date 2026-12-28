@@ -1,11 +1,12 @@
 // Node Modules
+import mongoose from 'mongoose';
 
 // Custom Modules
 import config from '@/config';
+import { logger } from '@/lib/winston';
 
 // Types
 import type { ConnectOptions } from 'mongoose';
-import mongoose from 'mongoose';
 
 // Client Options
 const clientOptions: ConnectOptions = {
@@ -25,7 +26,7 @@ export const connectToDatabase = async (): Promise<void> => {
 
   try {
     await mongoose.connect(config.MONGO_URI, clientOptions);
-    console.log('Connected to the Database Successfully', {
+    logger.info('Connected to the Database Successfully', {
       uri: config.MONGO_URI,
       options: clientOptions,
     });
@@ -33,6 +34,23 @@ export const connectToDatabase = async (): Promise<void> => {
     if (error instanceof Error) {
       throw error;
     }
-    (console.log('Error connecting to the database'), error);
+    logger.error('Error connecting to the database', error);
+  }
+};
+
+// Disconnects from the MongoDB databse using Mongoose
+export const disconnectFromDatabase = async (): Promise<void> => {
+  try {
+    await mongoose.disconnect();
+
+    logger.info('Disconnected fron the database successfully', {
+      uri: config.MONGO_URI,
+      options: clientOptions,
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      throw new Error(error.message);
+    }
+    logger.error('Error disconnecting from the database', error);
   }
 };

@@ -9,6 +9,7 @@ const config = {
   NODE_ENV: process.env.NODEENV,
   WHITELIST_ORIGINS: [''],
   MONGO_URI: process.env.MONGO_URI,
+  LOG_LEVEL: process.env.LOG_LEVEL || 'info',
 };
 
 export default config;

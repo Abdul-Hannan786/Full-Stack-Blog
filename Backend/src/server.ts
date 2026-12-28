@@ -1,7 +1,6 @@
 // Node Modules
 import express from 'express';
 import cors from 'cors';
-import type { CorsOptions } from 'cors';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import helmet from 'helmet';
@@ -9,9 +8,14 @@ import helmet from 'helmet';
 // Custom Modulels
 import config from '@/config';
 import limiter from '@/lib/express_rate_limit';
+import { connectToDatabase, disconnectFromDatabase } from '@/lib/mongoose';
+import { logger } from '@/lib/winston';
 
 // Router
 import v1Routes from '@/routes/v1';
+
+// Types
+import type { CorsOptions } from 'cors';
 
 // Express app initial
 const app = express();
@@ -30,7 +34,7 @@ const corsOptions: CorsOptions = {
         new Error(`CORS Error: ${origin} is not allowed by CORS`),
         false,
       );
-      console.log(`CORS Error: ${origin} is not allowed by CORS`);
+      logger.warn(`CORS Error: ${origin} is not allowed by CORS`);
     }
   },
 };
@@ -52,13 +56,15 @@ app.use(limiter);
 
 (async () => {
   try {
+    await connectToDatabase();
+
     app.use('/api/v1', v1Routes);
 
     app.listen(config.PORT, () => {
-      console.log(`Server running: http://localhost:${config.PORT}`);
+      logger.info(`Server running: http://localhost:${config.PORT}`);
     });
   } catch (error) {
-    console.log('Failed to start the server', error);
+    logger.error('Failed to start the server', error);
     if (config.NODE_ENV === 'production') {
       process.exit(1);
     }
@@ -77,10 +83,11 @@ app.use(limiter);
  */
 const handleServerShutdown = async () => {
   try {
-    console.log('Server SHUTDOWN');
+    await disconnectFromDatabase();
+    logger.warn('Server SHUTDOWN');
     process.exit(0);
   } catch (error) {
-    console.log('Error during server shutdown', error);
+    logger.error('Error during server shutdown', error);
   }
 };
 
@@ -96,4 +103,3 @@ const handleServerShutdown = async () => {
 
 process.on('SIGTERM', handleServerShutdown);
 process.on('SIGINT', handleServerShutdown);
-
