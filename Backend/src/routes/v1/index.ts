@@ -1,6 +1,9 @@
 // Node Modules
 import { Router } from 'express';
 
+// Routes
+import authRoutes from '@/routes/v1/auth';
+
 const router = Router();
 
 // Root Route
@@ -12,5 +15,7 @@ router.get('/', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+router.use('/auth', authRoutes);
 
 export default router;
